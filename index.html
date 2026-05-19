@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Band Practice 🎸</title>
+  <style>
+    /* ════════════════════════════════════
+       Band Practice — styles
+       Fully fluid layout — fits any phone or desktop
+    ════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #f0f0f0;
+      --panel-bg:  #c8c8c8;
+      --text:      #1a1a1a;
+      --btn-bg:    #e8e8e8;
+    }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    /* ══ App shell ══ */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    /* ── App title ── */
+    #app-title {
+      flex: 0 0 auto;
+      text-align: center;
+      font-size: clamp(1.1rem, 4vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 6px 0 4px;
+      background: #191970;
+      border-bottom: 1px solid #0d0d50;
+      color: #fff;
+    }
+    /* ── Top bar ── */
+    #top-bar {
+      flex: 0 0 7dvh;
+      min-height: 44px;
+      max-height: 60px;
+      background: var(--panel-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+      border-bottom: 2px solid #bbb;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    #e-series-select {
+      font-size: 0.9em;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+    #e-series-wrap label {
+      font-size: 0.8em;
+      color: #888;
+    }
+    #input-mode-toggle {
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      background: #191970;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 5px;
+      padding: 4px 10px;
+      min-width: 110px;
+      font-size: clamp(0.62rem, 2.2vw, 0.75rem);
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: bold;
+      text-align: center;
+    }
+    .mode-btn:active { filter: brightness(0.85); }
+    /* ── Score bar ── */
+    #score-bar {
+      flex: 0 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: #fff;
+      border-bottom: 1px solid #bbb;
+      font-size: clamp(0.72rem, 2.5vw, 0.88rem);
+      color: var(--text);
+    }
+    #score-current { color: #2271B3; }
+    #score-high     { color: #AB2524; }
+    #streak-display {
+      font-size: clamp(0.8rem, 3vw, 1rem);
+      font-weight: bold;
+      color: #b8860b;
+      white-space: nowrap;
+    }
+    /* ── Color legend ── */
+    #legend-wrap {
+      flex: 0 0 28px;
+      overflow: hidden;
+    }
+    #legend-bar {
+      display: flex;
+      align-items: stretch;
+      height: 28px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+    .legend-chip {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.55rem, 2vw, 0.7rem);
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+    #legend-wrap.legend-color-only .legend-chip span { opacity: 0; }
+    #legend-wrap.legend-white .legend-chip { background: #f0f0f0 !important; }
+    #legend-wrap.legend-white .legend-chip span { opacity: 0; }
+    /* ── Resistor half ── */
+    #resistor-half {
+      flex: 0 0 20dvh;
+      min-height: 80px;
+      max-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-bottom: 2px solid #bbb;
+    }
+    #resistor-wrap {
+      width: 100%;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #resistor-svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      overflow: visible;
+      cursor: pointer;
+    }
+    /* ── Answer half ── */
+    #answer-half {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel-bg);
+      overflow: hidden;
+      min-height: 0;
+    }
+    /* ── Multiple Choice ── */
+    #mc-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      min-height: 0;
+      gap: 8px;
+    }
+    #mc-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+    .mc-btn {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 2px solid rgba(255,255,255,0.7);
+      border-radius: 10px;
+      font-size: clamp(0.9rem, 4vw, 1.1rem);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      line-height: 1.2;
+      width: 100%;
+      height: 100%;
+    }
+    .mc-btn:active { filter: brightness(0.8); }
+    /* ── Keypad ── */
+    #key-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px;
+      gap: 6px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #key-display {
+      flex: 0 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: clamp(1rem, 5vw, 1.4rem);
+      font-family: monospace;
+      text-align: right;
+      height: clamp(36px, 6dvh, 50px);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      border: 2px solid #bbb;
+      color: #1a1a1a;
+    }
+    #keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 5px;
+      flex: 1;
+      min-height: 0;
+    }
+    .key-btn {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 8px;
+      font-size: clamp(0.9rem, 4vw, 1.2rem);
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .key-btn:active { background: #1a4a8a; }
+    .key-k      { background: #5599cc; color: #fff; }
+    .key-m      { background: #7755aa; color: #fff; }
+    .key-back   { background: #aa8833; color: #fff; }
+    .key-submit { background: #448844; color: #fff; font-size: clamp(1rem, 5vw, 1.4rem); }
+    /* ── Lightning Round ── */
+    .hidden { display: none !important; }
+    .overlay-lightning-intro { background: rgba(0,0,0,0.0); position: relative; }
+    .lightning-intro-card {
+      background: linear-gradient(135deg, #1a006a 0%, #6a0080 40%, #c00060 70%, #ff6600 100%);
+      border: 4px solid #ffd700;
+      border-radius: 20px;
+      padding: 28px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 40px #ffd700aa, 0 0 80px #ff00aaaa;
+    }
+    .lightning-intro-icon {
+      font-size: clamp(3rem, 14vw, 5rem);
+      animation: zap 0.4s infinite alternate;
+    }
+    @keyframes zap {
+      from { transform: scale(1);   opacity: 1; }
+      to   { transform: scale(1.2); opacity: 0.7; }
+    }
+    .lightning-intro-text {
+      font-size: clamp(1.4rem, 6vw, 2rem);
+      font-weight: 900;
+      color: #ffd700;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 20px #ffd700;
+    }
+    #lightning-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px;
+      gap: 20px;
+      background: var(--btn-bg);
+    }
+    #lightning-value {
+      font-size: clamp(1.4rem, 7vw, 2.2rem);
+      font-weight: bold;
+      color: #000;
+      text-align: center;
+      line-height: 1.5;
+      white-space: pre-line;
+      margin-top: 4px;
+    }
+    #lightning-buttons {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+    }
+    .lightning-btn {
+      flex: 1;
+      height: clamp(60px, 12dvh, 90px);
+      border: none;
+      border-radius: 14px;
+      font-size: clamp(1.2rem, 6vw, 1.8rem);
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+    }
+    .lightning-true  { background: #2a7a2a; color: #fff; }
+    .lightning-false { background: #7a2a2a; color: #fff; }
+    .lightning-btn:active { filter: brightness(0.8); }
+    #bonus-star-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .overlay-mini-burst { background: transparent; pointer-events: none; }
+    #mini-star-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    /* ── Overlays ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .overlay-correct { background: transparent; }
+    .overlay-wrong   { background: transparent; }
+    .overlay-streak  { background: rgba(10, 10, 40, 0.94); }
+    .overlay-card {
+      border-radius: 24px;
+      padding: 32px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+    .overlay-correct .overlay-card { background: rgba(30,160,60,0.95); border: 4px solid #2ecc40; }
+    .overlay-wrong   .overlay-card { background: rgba(180,40,40,0.95); border: 4px solid #e74c3c; }
+    .overlay-card .overlay-icon  { color: #fff; }
+    .overlay-card .overlay-label { color: #fff; opacity: 0.9; }
+    .overlay-card .overlay-value { color: #fff; }
+    .overlay-icon  { font-size: clamp(6rem, 24vw, 10rem); line-height: 1; }
+    .overlay-label { font-size: clamp(0.85rem, 3vw, 1rem); opacity: 0.85; }
+    .overlay-value {
+      font-size: clamp(1.1rem, 5vw, 1.6rem);
+      font-weight: bold;
+      text-align: center;
+      padding: 0 20px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    /* ── Streak overlay ── */
+    #star-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .streak-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .streak-fire   { font-size: clamp(2.5rem, 10vw, 4rem); }
+    .streak-number {
+      font-size: clamp(4rem, 18vw, 6rem);
+      font-weight: 900;
+      color: #ffd700;
+      text-shadow: 0 0 30px #ff8800, 0 0 60px #ff4400;
+      line-height: 1;
+    }
+    .streak-label { font-size: clamp(1.1rem, 5vw, 1.6rem); font-weight: 600; color: #fff; }
+    /* Desktop border */
+    @media (min-width: 540px) {
+      #app { border-left: 1px solid #bbb; border-right: 1px solid #bbb; }
+    }
+    /* Short phones */
+    @media (max-height: 650px) {
+      #top-bar    { flex: 0 0 42px; min-height: 42px; }
+      #legend-wrap{ flex: 0 0 24px; }
+      #legend-bar { height: 24px; }
+      #resistor-half { flex: 0 0 90px; min-height: 90px; }
+      #key-display   { height: 34px; }
+      #keypad        { gap: 4px; }
+    }
+    /* E-Series Info Button */
+    #e-info-btn {
+      background: #888;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      line-height: 1;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #e-info-btn:hover { background: #666; }
+    /* ── E-Series Info Overlay ── */
+    #overlay-einfo {
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.55);
+      pointer-events: all;
+    }
+    #overlay-einfo.hidden { display: none !important; }
+    #einfo-card {
+      pointer-events: all;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 18px 16px;
+      width: min(92vw, 380px);
+      max-height: 80dvh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    #einfo-close {
+      position: absolute;
+      top: 10px; right: 12px;
+      background: #eee;
+      border: none;
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #444;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #einfo-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #222;
+    }
+    #einfo-desc {
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    #einfo-visual {
+      font-size: 0.82rem;
+      color: #2a6090;
+      font-style: italic;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      padding: 6px 8px;
+      background: #f0f6ff;
+      border-radius: 6px;
+      border-left: 3px solid #2a6090;
+    }
+    #einfo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    #einfo-table th {
+      text-align: left;
+      padding: 4px 6px;
+      border-bottom: 2px solid #ddd;
+      color: #444;
+    }
+    #einfo-table td {
+      padding: 3px 6px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+    .einfo-swatch {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+  <!-- ══ OVERLAYS: Correct ══ -->
+  <div id="overlay-correct" class="overlay overlay-correct hidden">
+    <div class="overlay-card">
+      <div class="overlay-icon">✅</div>
+      <div class="overlay-value" id="overlay-correct-value"></div>
+    </div>
+  </div>
+  <!-- ══ OVERLAYS: Wrong ══ -->
+  <div id="overlay-wrong" class="overlay overlay-wrong hidden">
+    <div class="overlay-card">
+      <div class="overlay-icon">❌</div>
+      <div class="overlay-label">Correct answer:</div>
+      <div class="overlay-value" id="overlay-wrong-value"></div>
+    </div>
+  </div>
+  <!-- ══ OVERLAYS: Streak Celebration ══ -->
+  <div id="overlay-streak" class="overlay overlay-streak hidden">
+    <canvas id="star-canvas"></canvas>
+    <div class="streak-content">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-number" id="streak-number">10</div>
+      <div class="streak-label" id="streak-label">in a row!</div>
+    </div>
+  </div>
+  <!-- ══ OVERLAY: Lightning Round Intro ══ -->
+  <div id="overlay-lightning-intro" class="overlay overlay-lightning-intro hidden">
+    <div class="lightning-intro-card">
+      <div class="lightning-intro-icon">⚡</div>
+      <div class="lightning-intro-text">LIGHTNING ROUND</div>
+    </div>
+  </div>
+  <!-- ══ OVERLAY: Lightning Bonus ══ -->
+  <div id="overlay-lightning-bonus" class="overlay overlay-lightning-intro hidden">
+    <canvas id="bonus-star-canvas"></canvas>
+    <div class="lightning-intro-card" style="position:relative;z-index:1">
+      <div class="lightning-intro-icon">⚡</div>
+      <div class="lightning-intro-text" id="bonus-text">0 BONUS</div>
+    </div>
+  </div>
+  <!-- ══ OVERLAY: Mini Star Burst ══ -->
+  <div id="overlay-mini-burst" class="overlay overlay-mini-burst hidden">
+    <canvas id="mini-star-canvas"></canvas>
+  </div>
+
+  <div id="app">
+    <!-- Title -->
+    <div id="app-title">Band Practice</div>
+
+    <!-- Top bar: E-series + mode toggles -->
+    <div id="top-bar">
+      <div id="e-series-wrap">
+        <label for="e-series-select">Series:</label>
+        <select id="e-series-select" onchange="saveSeriesCookie(); if(TEST_MODE) _testWalker.reset(); newQuestion()">
+          <option value="Any">Any (Random)</option>
+          <option value="E6">E6 &mdash; &plusmn;20%</option>
+          <option value="E12" selected>E12 &mdash; &plusmn;10%</option>
+          <option value="E24">E24 &mdash; &plusmn;5%</option>
+          <option value="E48">E48 &mdash; &plusmn;2%</option>
+          <option value="E96">E96 &mdash; &plusmn;1%</option>
+          <option value="E192">E192 &mdash; &plusmn;0.5%</option>
+        </select>
+        <button id="e-info-btn" onclick="showESeriesInfo()" title="About this series">ℹ️</button>
+      </div>
+      <div id="input-mode-toggle">
+        <button id="btn-mode" class="mode-btn" onclick="toggleInputMode()">Mode</button>
+      </div>
+    </div>
+    <!-- Score bar -->
+    <div id="score-bar">
+      <div id="score-current">Score: <span id="score-val">0</span></div>
+      <div id="streak-display">🔥 <span id="streak-count">0</span></div>
+      <div id="score-high">Best: <span id="hiscore-val">0</span></div>
+    </div>
+    <!-- COLOR LEGEND -->
+    <div id="legend-wrap">
+      <div id="legend-bar" onclick="toggleLegend()">
+        <div class="legend-chip" style="background:#0A0A0A" data-n="0"><span>0</span></div>
+        <div class="legend-chip" style="background:#6C3B2A" data-n="1"><span>1</span></div>
+        <div class="legend-chip" style="background:#AB2524" data-n="2"><span>2</span></div>
+        <div class="legend-chip" style="background:#F44611" data-n="3"><span>3</span></div>
+        <div class="legend-chip" style="background:#F6A800" data-n="4"><span>4</span></div>
+        <div class="legend-chip" style="background:#57A639" data-n="5"><span>5</span></div>
+        <div class="legend-chip" style="background:#2271B3" data-n="6"><span>6</span></div>
+        <div class="legend-chip" style="background:#6C4675" data-n="7"><span>7</span></div>
+        <div class="legend-chip" style="background:#7E8B92" data-n="8"><span>8</span></div>
+        <div class="legend-chip" style="background:#EAE0D0;color:#333" data-n="9"><span>9</span></div>
+
+      </div>
+    </div>
+    <!-- TOP HALF: Resistor Display -->
+    <div id="resistor-half">
+      <div id="resistor-wrap">
+        <svg id="resistor-svg" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg">
+          <!-- Rendered entirely by game.js -->
+        </svg>
+      </div>
+    </div>
+    <!-- BOTTOM HALF: Answer Area -->
+    <div id="answer-half">
+      <!-- Multiple Choice mode -->
+      <div id="mc-panel">
+        <div id="mc-choices"></div>
+      </div>
+      <!-- Keypad mode -->
+      <div id="key-panel" class="hidden">
+        <div id="key-display">
+          <span id="key-input-text">_</span>
+        </div>
+        <div id="keypad">
+          <button class="key-btn" onclick="keyPress('1')">1</button>
+          <button class="key-btn" onclick="keyPress('2')">2</button>
+          <button class="key-btn" onclick="keyPress('3')">3</button>
+          <button class="key-btn" style="visibility:hidden" disabled></button>
+          <button class="key-btn" onclick="keyPress('4')">4</button>
+          <button class="key-btn" onclick="keyPress('5')">5</button>
+          <button class="key-btn" onclick="keyPress('6')">6</button>
+          <button class="key-btn key-k" onclick="keyPress('k')">K</button>
+          <button class="key-btn" onclick="keyPress('7')">7</button>
+          <button class="key-btn" onclick="keyPress('8')">8</button>
+          <button class="key-btn" onclick="keyPress('9')">9</button>
+          <button class="key-btn key-m" onclick="keyPress('m')">M</button>
+          <button class="key-btn key-back" onclick="keyPress('⌫')">⌫</button>
+          <button class="key-btn" onclick="keyPress('.')">.</button>
+          <button class="key-btn" onclick="keyPress('0')">0</button>
+          <button class="key-btn key-submit" onclick="keySubmit()">✔</button>
+        </div>
+      </div>
+      <!-- Lightning Round mode -->
+      <div id="lightning-panel" class="hidden">
+        <div id="lightning-value"></div>
+        <div id="lightning-buttons">
+          <button class="lightning-btn lightning-true" onclick="lightningAnswer(true)">TRUE</button>
+          <button class="lightning-btn lightning-false" onclick="lightningAnswer(false)">FALSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E-Series Info Overlay -->
+  <div id="overlay-einfo" class="overlay hidden" onclick="hideESeriesInfo()">
+    <div id="einfo-card" onclick="event.stopPropagation()">
+      <button id="einfo-close" onclick="hideESeriesInfo()">✕</button>
+      <div id="einfo-title"></div>
+      <div id="einfo-desc"></div>
+      <div id="einfo-visual"></div>
+      <table id="einfo-table">
+        <thead><tr><th>Value</th><th>Bands</th></tr></thead>
+        <tbody id="einfo-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+/**
+ * Band Practice — game.js
+ * Resistor color band learning game
+ */
+
+// ══════════════════════════════════════════════
+// RESISTOR COLOR DATA
+// ══════════════════════════════════════════════
+
+const COLORS = {
+  black:  { digit: 0, multiplier: 1,       css: 'color-black'  },
+  brown:  { digit: 1, multiplier: 10,      css: 'color-brown'  },
+  red:    { digit: 2, multiplier: 100,     css: 'color-red'    },
+  orange: { digit: 3, multiplier: 1000,    css: 'color-orange' },
+  yellow: { digit: 4, multiplier: 10000,   css: 'color-yellow' },
+  green:  { digit: 5, multiplier: 100000,  css: 'color-green'  },
+  blue:   { digit: 6, multiplier: 1000000, css: 'color-blue'   },
+  violet: { digit: 7, multiplier: 10000000,css: 'color-violet' },
+  grey:   { digit: 8, multiplier: null,    css: 'color-grey'   },
+  white:  { digit: 9, multiplier: null,    css: 'color-white'  },
+};
+
+// Digit colors (for band 1,2 and band 3 in 4-band)
+const DIGIT_COLORS = ['black','brown','red','orange','yellow','green','blue','violet','grey','white'];
+// Multiplier colors (bands with valid multipliers for typical resistors)
+const MULT_COLORS  = ['black','brown','red','orange','yellow','green','blue'];
+// Tolerance colors — Gold (±5%) and Silver (±10%) only for 3/4-band resistors
+// Brown (±1%) and Red (±2%) are 5-band precision only — not used here
+const TOLERANCE = {
+  gold:   { pct: '±5%',  css: 'color-gold'   },
+  silver: { pct: '±10%', css: 'color-silver' },
+};
+const STREAK_EVERY = 10;     // Streak celebration threshold
+const TEST_MODE = new URLSearchParams(window.location.search).get('debug') === '1';
+
+function streakThreshold() { return TEST_MODE ? 3 : STREAK_EVERY; }
+
+// ── Test walker (TEST_MODE only) ──
+// Cycles through every E-series base × decade in order
+const _testWalker = {
+  index: 0,
+  get sequence() {
+    if (!this._seq) this._build();
+    return this._seq;
+  },
+  _build() {
+    this._seq = [];
+    const seriesKey = getESeriesKey();
+    const bases = (seriesKey === 'Any') ? E_SERIES['E12'] : E_SERIES[seriesKey];
+    const bandCount = E_BAND_COUNT[seriesKey] || 3;
+    const minDecade = bandCount === 4 ? 100 : 10;
+    const decades = [minDecade];
+    let d = minDecade;
+    while (d < 1000000) { d *= 10; decades.push(d); }
+    for (const base of bases) {
+      for (const dec of decades) {
+        const ohms = Math.round(base * dec);
+        const b = ohmsToBands(ohms, bandCount);
+        if (b) {
+          const tolKey = pickTolForSeries(seriesKey === 'Any' ? 'E12' : seriesKey);
+          this._seq.push({ ohms, bands: b.concat([tolKey]), bandCount,
+            tolKey, tolPct: TOLERANCE[tolKey].pct });
+        }
+      }
+    }
+  },
+  reset() { this.index = 0; this._seq = null; },
+  next() {
+    const seq = this.sequence;
+    if (seq.length === 0) return null;
+    const r = seq[this.index % seq.length];
+    this.index++;
+    return r;
+  },
+};
+
+
+let currentResistor = null;
+const recentOhms = []; // ring buffer — last 5 target values
+const RECENT_MAX = 5;
+let streak = 0;
+let score = 0;
+let highScore = 0;
+let inputMode = 'mc';
+let keyBuffer = '';
+let answerLocked = false;
+let bodyThemeIndex = 1; // resistor body color (0=lightest, 3=darkest)
+
+// Resistor body color themes (lightest → darkest)
+// Each entry: [stop0%, stop35%, stop60%, stop100%]
+const BODY_THEMES = [
+  ['#f5f5f0','#ffffff','#ebebde','#d8d8c8'],  // 0: lightest cream
+  ['#c8dff0','#e8f4ff','#b8d0e8','#a0bcd4'],  // 1: current blue (second lightest)
+  ['#a8c4d8','#c8dff0','#90aec4','#7898b0'],  // 2: medium blue
+  ['#7898b0','#98b8cc','#607890','#4a6478'],  // 3: darker blue
+];
+
+// ══════════════════════════════════════════════
+// COOKIE HELPERS
+// ══════════════════════════════════════════════
+
+function setCookie(name, val, days = 365) {
+  const d = new Date();
+  d.setTime(d.getTime() + days * 864e5);
+  document.cookie = `${name}=${val};expires=${d.toUTCString()};path=/`;
+}
+
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? match[1] : null;
+}
+
+// ══════════════════════════════════════════════
+// SCORE
+// ══════════════════════════════════════════════
+
+function addScore(pts) {
+  score += pts;
+  if (score > highScore) {
+    highScore = score;
+    setCookie('bp_hiscore', highScore);
+  }
+  updateScoreDisplay();
+}
+
+function updateScoreDisplay() {
+  document.getElementById('score-val').textContent   = score.toLocaleString();
+  document.getElementById('hiscore-val').textContent = highScore.toLocaleString();
+}
+
+// ══════════════════════════════════════════════
+// LEGEND TOGGLE
+// ══════════════════════════════════════════════
+
+function toggleLegend() {
+  const wrap = document.getElementById('legend-wrap');
+  const states = ['', 'legend-color-only', 'legend-white'];
+  let cur = states.findIndex(s => s === '' ? !wrap.classList.contains('legend-color-only') && !wrap.classList.contains('legend-white') : wrap.classList.contains(s));
+  const next = (cur + 1) % states.length;
+  wrap.classList.remove('legend-color-only', 'legend-white');
+  if (states[next]) wrap.classList.add(states[next]);
+  setCookie('bp_legend_state', next);
+}
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Restore E-series selection from cookie
+  const savedSeries = getCookie('bp_series');
+  if (savedSeries) {
+    const sel = document.getElementById('e-series-select');
+    if (sel) sel.value = savedSeries;
+  }
+
+  // Restore body theme from cookie
+  bodyThemeIndex = parseInt(getCookie('bp_body_theme') || '1', 10);
+  if (bodyThemeIndex < 0 || bodyThemeIndex >= BODY_THEMES.length) bodyThemeIndex = 1;
+
+  // Tap resistor to cycle body color
+  document.getElementById('resistor-svg').addEventListener('click', () => {
+    bodyThemeIndex = (bodyThemeIndex + 1) % BODY_THEMES.length;
+    setCookie('bp_body_theme', bodyThemeIndex);
+    if (currentResistor) renderResistor(currentResistor);
+  });
+
+  // Restore input mode from cookie
+  const savedMode = getCookie('bp_input_mode') || 'mc';
+  setInputMode(savedMode);
+  // Set active button state
+  document.getElementById('btn-mode').textContent = 'Mode';
+
+  // Restore legend state from cookie (0=full, 1=color-only, 2=white)
+  const legendState = parseInt(getCookie('bp_legend_state') || '0', 10);
+  const legendWrap = document.getElementById('legend-wrap');
+  if (legendState === 1) legendWrap.classList.add('legend-color-only');
+  else if (legendState === 2) legendWrap.classList.add('legend-white');
+
+  // Restore high score
+  highScore = parseInt(getCookie('bp_hiscore') || '0', 10);
+  updateScoreDisplay();
+
+  nextRound();
+});
+
+// ══════════════════════════════════════════════
+// BAND SELECTION
+// ══════════════════════════════════════════════
+
+const E_BAND_COUNT = {
+  'Any':  null,   // random
+  'E6':   3,
+  'E12':  3,
+  'E24':  3,
+  'E48':  4,
+  'E96':  4,
+  'E192': 4,
+};
+
+function pickBandCount() {
+  const key = getESeriesKey();
+  return E_BAND_COUNT[key] || (Math.random() < 0.5 ? 3 : 4);
+}
+
+// ══════════════════════════════════════════════
+// E-SERIES STANDARD RESISTOR VALUES
+// Based on IEC 60063 preferred number series
+// ══════════════════════════════════════════════
+
+const E_SERIES = {
+  'E6':  [1.0, 1.5, 2.2, 3.3, 4.7, 6.8],
+  'E12': [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2],
+  'E24': [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0,
+          3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1],
+  'E48': [1.00,1.05,1.10,1.15,1.21,1.27,1.33,1.40,1.47,1.54,1.62,1.69,
+          1.78,1.87,1.96,2.05,2.15,2.26,2.37,2.49,2.61,2.74,2.87,3.01,
+          3.16,3.32,3.48,3.65,3.83,4.02,4.22,4.42,4.64,4.87,5.11,5.36,
+          5.62,5.90,6.19,6.49,6.81,7.15,7.50,7.87,8.25,8.66,9.09,9.53],
+  'E96': [1.00,1.02,1.05,1.07,1.10,1.13,1.15,1.18,1.21,1.24,1.27,1.30,
+          1.33,1.37,1.40,1.43,1.47,1.50,1.54,1.58,1.62,1.65,1.69,1.74,
+          1.78,1.82,1.87,1.91,1.96,2.00,2.05,2.10,2.15,2.21,2.26,2.32,
+          2.37,2.43,2.49,2.55,2.61,2.67,2.74,2.80,2.87,2.94,3.01,3.09,
+          3.16,3.24,3.32,3.40,3.48,3.57,3.65,3.74,3.83,3.92,4.02,4.12,
+          4.22,4.32,4.42,4.53,4.64,4.75,4.87,4.99,5.11,5.23,5.36,5.49,
+          5.62,5.76,5.90,6.04,6.19,6.34,6.49,6.65,6.81,6.98,7.15,7.32,
+          7.50,7.68,7.87,8.06,8.25,8.45,8.66,8.87,9.09,9.31,9.53,9.76],
+  'E192':[1.000,1.010,1.020,1.030,1.040,1.050,1.060,1.070,1.080,1.090,1.100,1.110,
+          1.120,1.130,1.140,1.150,1.160,1.170,1.180,1.190,1.200,1.210,1.220,1.230,
+          1.240,1.250,1.260,1.270,1.280,1.290,1.300,1.310,1.320,1.330,1.340,1.350,
+          1.360,1.370,1.380,1.390,1.400,1.410,1.420,1.430,1.440,1.450,1.460,1.470,
+          1.480,1.490,1.500,1.520,1.540,1.560,1.580,1.600,1.620,1.640,1.650,1.670,
+          1.690,1.710,1.730,1.750,1.780,1.800,1.820,1.840,1.870,1.890,1.910,1.930,
+          1.960,1.980,2.000,2.030,2.050,2.080,2.100,2.130,2.150,2.180,2.210,2.230,
+          2.260,2.290,2.320,2.340,2.370,2.400,2.430,2.460,2.490,2.520,2.550,2.580,
+          2.610,2.640,2.670,2.700,2.740,2.770,2.800,2.840,2.870,2.910,2.940,2.980,
+          3.010,3.050,3.090,3.120,3.160,3.200,3.240,3.280,3.320,3.360,3.400,3.440,
+          3.480,3.520,3.570,3.610,3.650,3.700,3.740,3.790,3.830,3.880,3.920,3.970,
+          4.020,4.070,4.120,4.170,4.220,4.270,4.320,4.370,4.420,4.480,4.530,4.590,
+          4.640,4.700,4.750,4.810,4.870,4.930,4.990,5.050,5.110,5.170,5.230,5.300,
+          5.360,5.420,5.490,5.560,5.620,5.690,5.760,5.830,5.900,5.970,6.040,6.120,
+          6.190,6.260,6.340,6.810,6.490,6.570,6.650,6.730,6.810,6.980,6.980,7.060,
+          7.150,7.230,7.320,7.410,7.500,7.590,7.680,7.770,7.870,7.960,8.060,8.160,
+          8.250,8.350,8.450,8.550,8.660,8.760,8.870,8.980,9.090,9.200,9.310,9.530],
+  'Any': null  // full random (original behavior)
+};
+
+// Decade multipliers — minimum 10 (1Ω is below the representable range for color bands)
+const E_DECADES = [10, 100, 1000, 10000, 100000, 1000000];
+
+function getESeriesKey() {
+  const sel = document.getElementById('e-series-select');
+  return sel ? sel.value : 'Any';
+}
+
+function saveSeriesCookie() {
+  setCookie('bp_series', getESeriesKey());
+}
+
+function pickESeriesOhms() {
+  const key = getESeriesKey();
+  if (key === 'Any' || !E_SERIES[key]) return null;
+  const bases  = E_SERIES[key];
+  const base   = bases[Math.floor(Math.random() * bases.length)];
+  // 4-band series need at least 100Ω to represent 3 significant digits
+  const minDecade = (E_BAND_COUNT[key] === 4) ? 100 : 10;
+  const decades = E_DECADES.filter(d => d >= minDecade);
+  const decade = decades[Math.floor(Math.random() * decades.length)];
+  return Math.round(base * decade);
+}
+
+// E-series → appropriate tolerance colors
+const E_TOLERANCE = {
+  'Any':  ['gold','silver'],
+  'E6':   ['silver'],          // ±20% = silver; sometimes gold (±5%) used too
+  'E12':  ['silver','gold'],   // ±10%/±5%
+  'E24':  ['gold'],            // ±5%
+  'E48':  ['gold'],            // ±2% — no standard band color for 2%, use gold
+  'E96':  ['gold'],            // ±1% — brown would be 5-band only, use gold here
+  'E192': ['gold'],            // ±0.5%
+};
+
+function pickTolForSeries(key) {
+  const opts = E_TOLERANCE[key] || ['gold','silver'];
+  return opts[Math.floor(Math.random() * opts.length)];
+}
+
+function ohmsToBands(ohms, bandCount) {
+  // Find the color band representation
+  // For 3-band: 2 digit + 1 multiplier
+  // For 4-band: 3 digit + 1 multiplier
+  const digits = bandCount === 3 ? 2 : 3;
+  let d = ohms;
+  let multPow = 0;
+  // Normalize to get right number of significant digits
+  while (d >= Math.pow(10, digits)) { d /= 10; multPow++; }
+  while (d < Math.pow(10, digits - 1) && d > 0) { d *= 10; multPow--; }
+  d = Math.round(d);
+  // Handle rounding carry (e.g. 99.5 → 100 for 2-digit mode)
+  if (d >= Math.pow(10, digits)) { d /= 10; multPow++; }
+  // Extract individual digits
+  const dArr = [];
+  let tmp = d;
+  for (let i = digits - 1; i >= 0; i--) {
+    const pow = Math.pow(10, i);
+    dArr.push(Math.floor(tmp / pow));
+    tmp = tmp % pow;
+  }
+  // Map digit values to color names
+  const digitToColor = {};
+  DIGIT_COLORS.forEach(c => { digitToColor[COLORS[c].digit] = c; });
+  const multToColor  = {};
+  MULT_COLORS.forEach(c => { multToColor[Math.log10(COLORS[c].multiplier)] = c; });
+  const bandColors = dArr.map(n => digitToColor[n]);
+  const multColor  = multToColor[multPow];
+  if (!multColor || bandColors.some(c => !c)) return null; // can't represent
+  return bandColors.concat([multColor]);
+}
+
+
+// ══════════════════════════════════════════════
+// RESISTOR GENERATOR
+// ══════════════════════════════════════════════
+
+function generateResistor() {
+  const bandCount = pickBandCount();
+  const seriesKey = getESeriesKey();
+  const tolKey    = pickTolForSeries(seriesKey);
+
+  let bands, ohms;
+
+  if (seriesKey !== 'Any') {
+    // Strict E-series mode: only use standard values, retry until one maps cleanly
+    let attempts = 0;
+    while (attempts < 30) {
+      const eSeries = pickESeriesOhms();
+      if (eSeries !== null) {
+        const b = ohmsToBands(eSeries, bandCount);
+        if (b) {
+          return { ohms: eSeries, bands: b.concat([tolKey]), bandCount, tolKey, tolPct: TOLERANCE[tolKey].pct };
+        }
+      }
+      attempts++;
+    }
+    // Extremely unlikely to reach here; fall through to random as last resort
+  }
+
+  // 'Any' mode or last-resort fallback: pure random resistor
+  if (bandCount === 3) {
+    const d1 = DIGIT_COLORS[Math.floor(Math.random() * 10)];
+    const d1safe = d1 === 'black' ? 'brown' : d1;
+    const d2 = DIGIT_COLORS[Math.floor(Math.random() * 10)];
+    const mult = MULT_COLORS[Math.floor(Math.random() * MULT_COLORS.length)];
+    const base = COLORS[d1safe].digit * 10 + COLORS[d2].digit;
+    ohms = base * COLORS[mult].multiplier;
+    if (ohms === 0) ohms = 10;
+    bands = [d1safe, d2, mult, tolKey];
+  } else {
+    const d1key = DIGIT_COLORS.filter(c => c !== 'black')[Math.floor(Math.random() * 9)];
+    const d2key = DIGIT_COLORS[Math.floor(Math.random() * 10)];
+    const d3key = DIGIT_COLORS[Math.floor(Math.random() * 10)];
+    const multKey = MULT_COLORS[Math.floor(Math.random() * MULT_COLORS.length)];
+    const base = COLORS[d1key].digit * 100 + COLORS[d2key].digit * 10 + COLORS[d3key].digit;
+    ohms = base * COLORS[multKey].multiplier;
+    bands = [d1key, d2key, d3key, multKey, tolKey];
+  }
+
+  return { ohms, bands, bandCount, tolKey, tolPct: TOLERANCE[tolKey].pct };
+}
+
+// ══════════════════════════════════════════════
+// VALUE FORMATTER
+// ══════════════════════════════════════════════
+
+/**
+ * Format ohms as both full value and K/M shorthand
+ * e.g. 2200 → "2,200 Ω  (2.2 kΩ)"
+ *      220  → "220 Ω"
+ *      1500000 → "1,500,000 Ω  (1.5 MΩ)"
+ */
+function formatOhms(ohms) {
+  const full = ohms.toLocaleString() + ' Ω';
+  if (ohms >= 1_000_000) {
+    const m = +(ohms / 1_000_000).toPrecision(3);
+    return `${full}\n(${m} MΩ)`;
+  }
+  if (ohms >= 1000) {
+    const k = +(ohms / 1000).toPrecision(3);
+    return `${full}\n(${k} kΩ)`;
+  }
+  return full;
+}
+
+/** Short label for MC buttons */
+function shortLabel(ohms) {
+  if (ohms >= 1_000_000) {
+    const m = +(ohms / 1_000_000).toPrecision(3);
+    return `${m} MΩ`;
+  }
+  if (ohms >= 1000) {
+    const k = +(ohms / 1000).toPrecision(3);
+    return `${k} kΩ`;
+  }
+  return `${ohms} Ω`;
+}
+
+// ══════════════════════════════════════════════
+// COLOR HEX VALUES (for SVG fill)
+// ══════════════════════════════════════════════
+
+const COLOR_HEX = {
+  black:  '#0A0A0A',  // RAL 9005
+  brown:  '#6C3B2A',  // RAL 8003
+  red:    '#AB2524',  // RAL 3000
+  orange: '#F44611',  // RAL 2003
+  yellow: '#F6A800',  // RAL 1021
+  green:  '#57A639',  // RAL 6018
+  blue:   '#2271B3',  // RAL 5015
+  violet: '#6C4675',  // RAL 4005
+  grey:   '#7E8B92',  // RAL 7000
+  white:  '#EAE0D0',  // RAL 1013 (cream white)
+  gold:   null,       // gradient — handled separately
+  silver: null,       // gradient — handled separately
+};
+
+// ══════════════════════════════════════════════
+// RENDER RESISTOR (SVG)
+// ══════════════════════════════════════════════
+
+/*
+  SVG viewBox: 0 0 320 100
+  Layout:
+    Lead left:  x=0   → x=52   (wire)
+    Body:       x=52  → x=268  (width=216)
+    Lead right: x=268 → x=320  (wire)
+    Center Y = 50
+
+  Body shape: classic barrel/hourglass resistor
+  - End caps are ellipses at x=52 and x=268
+  - Body fill uses a cubic bezier outline path
+  - Bands are clipped vertical rectangles over the body
+*/
+
+function svgNS() { return 'http://www.w3.org/2000/svg'; }
+
+function renderResistor(r) {
+  const svg = document.getElementById('resistor-svg');
+  // Clear
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const W = 320, CY = 50;
+  // Body extents
+  const BX1 = 55, BX2 = 265, BW = BX2 - BX1;
+  // Body half-height at center vs ends
+  const hMid = 18, hEnd = 28;
+  // Lead wire Y
+  const wireY = CY;
+
+  // ── Defs: gradients + clip path ──
+  const defs = document.createElementNS(svgNS(), 'defs');
+
+  // Body gradient (tan/beige ceramic)
+  const bodyGrad = document.createElementNS(svgNS(), 'linearGradient');
+  bodyGrad.setAttribute('id', 'bodyGrad');
+  bodyGrad.setAttribute('x1', '0'); bodyGrad.setAttribute('y1', '0');
+  bodyGrad.setAttribute('x2', '0'); bodyGrad.setAttribute('y2', '1');
+  [['0%', BODY_THEMES[bodyThemeIndex][0]],['35%', BODY_THEMES[bodyThemeIndex][1]],['60%', BODY_THEMES[bodyThemeIndex][2]],['100%', BODY_THEMES[bodyThemeIndex][3]]].forEach(([off,col]) => {
+    const s = document.createElementNS(svgNS(), 'stop');
+    s.setAttribute('offset', off);
+    s.setAttribute('stop-color', col);
+    bodyGrad.appendChild(s);
+  });
+  defs.appendChild(bodyGrad);
+
+  // Gold gradient
+  const goldGrad = document.createElementNS(svgNS(), 'linearGradient');
+  goldGrad.setAttribute('id', 'goldGrad');
+  goldGrad.setAttribute('x1', '0'); goldGrad.setAttribute('y1', '0');
+  goldGrad.setAttribute('x2', '0'); goldGrad.setAttribute('y2', '1');
+  [['0%','#b8860b'],['30%','#ffd700'],['50%','#fffacd'],['70%','#ffd700'],['100%','#b8860b']].forEach(([off,col]) => {
+    const s = document.createElementNS(svgNS(), 'stop');
+    s.setAttribute('offset', off); s.setAttribute('stop-color', col);
+    goldGrad.appendChild(s);
+  });
+  defs.appendChild(goldGrad);
+
+  // Silver gradient
+  const silverGrad = document.createElementNS(svgNS(), 'linearGradient');
+  silverGrad.setAttribute('id', 'silverGrad');
+  silverGrad.setAttribute('x1', '0'); silverGrad.setAttribute('y1', '0');
+  silverGrad.setAttribute('x2', '0'); silverGrad.setAttribute('y2', '1');
+  [['0%','#888'],['25%','#ccc'],['50%','#f0f0f0'],['75%','#ccc'],['100%','#888']].forEach(([off,col]) => {
+    const s = document.createElementNS(svgNS(), 'stop');
+    s.setAttribute('offset', off); s.setAttribute('stop-color', col);
+    silverGrad.appendChild(s);
+  });
+  defs.appendChild(silverGrad);
+
+  // Clip path — the body outline shape (so bands don't bleed outside)
+  const clipPath = document.createElementNS(svgNS(), 'clipPath');
+  clipPath.setAttribute('id', 'bodyClip');
+  const clipShape = makeBodyPath(BX1, BX2, CY, hMid, hEnd);
+  clipPath.appendChild(clipShape);
+  defs.appendChild(clipPath);
+
+  svg.appendChild(defs);
+
+  // ── Wire leads ──
+  const wireL = document.createElementNS(svgNS(), 'line');
+  wireL.setAttribute('x1', 0); wireL.setAttribute('y1', wireY);
+  wireL.setAttribute('x2', BX1); wireL.setAttribute('y2', wireY);
+  wireL.setAttribute('stroke', '#aaa'); wireL.setAttribute('stroke-width', '3');
+  svg.appendChild(wireL);
+
+  const wireR = document.createElementNS(svgNS(), 'line');
+  wireR.setAttribute('x1', BX2); wireR.setAttribute('y1', wireY);
+  wireR.setAttribute('x2', W); wireR.setAttribute('y2', wireY);
+  wireR.setAttribute('stroke', '#aaa'); wireR.setAttribute('stroke-width', '3');
+  svg.appendChild(wireR);
+
+  // ── Body fill ──
+  const bodyFill = makeBodyPath(BX1, BX2, CY, hMid, hEnd);
+  bodyFill.setAttribute('fill', 'url(#bodyGrad)');
+  bodyFill.setAttribute('stroke', '#7a9ab8'); bodyFill.setAttribute('stroke-width', '1.5');
+  svg.appendChild(bodyFill);
+
+  // ── Bands (clipped to body) ──
+  // Tolerance is ALWAYS on the right.
+  // Reversal only flips the order of the value bands (not the tolerance).
+  const valueBands = r.bands.slice(0, -1);
+  const tolBand = r.bands[r.bands.length - 1];
+
+  const numValueBands = valueBands.length;
+  const bandW = 16;
+  const valueSectionW = BW * 0.62;
+  const valueStartX = BX1 + BW * 0.08;
+  const bandSpacing = valueSectionW / (numValueBands - 1 || 1);
+  const tolX = BX1 + BW * 0.88;
+
+  // Draw value bands
+  valueBands.forEach((colorKey, i) => {
+    const x = numValueBands === 1 ? valueStartX : valueStartX + i * bandSpacing;
+    drawBand(svg, x, colorKey, CY, hMid, bandW);
+  });
+
+  // Draw tolerance band (always right)
+  drawBand(svg, tolX, tolBand, CY, hMid, bandW);
+
+  // ── Body outline on top (so bands don't overlap the edge) ──
+  const bodyOutline = makeBodyPath(BX1, BX2, CY, hMid, hEnd);
+  bodyOutline.setAttribute('fill', 'none');
+  bodyOutline.setAttribute('stroke', '#7a9ab8');
+  bodyOutline.setAttribute('stroke-width', '1.8');
+  svg.appendChild(bodyOutline);
+
+  // ── Highlight sheen ──
+  const sheen = document.createElementNS(svgNS(), 'ellipse');
+  sheen.setAttribute('cx', (BX1 + BX2) / 2);
+  sheen.setAttribute('cy', CY - hMid * 0.55);
+  sheen.setAttribute('rx', BW * 0.30);
+  sheen.setAttribute('ry', hMid * 0.22);
+  sheen.setAttribute('fill', 'rgba(255,255,255,0.18)');
+  sheen.setAttribute('clip-path', 'url(#bodyClip)');
+  svg.appendChild(sheen);
+}
+
+/**
+ * Build the resistor body outline path:
+ * A symmetric barrel shape using cubic bezier curves.
+ * Ends taper to hEnd, bulge to hMid in the center.
+ */
+function makeBodyPath(x1, x2, cy, hMid, hEnd) {
+  const path = document.createElementNS(svgNS(), 'path');
+  const cx = (x1 + x2) / 2;
+  // Control points pull the curve inward at ends, outward in middle
+  const cp = (x2 - x1) * 0.20;
+
+  // Top edge: left end → center bulge → right end
+  // Bottom edge: right end → center bulge → left end (back)
+  const d = [
+    `M ${x1} ${cy - hEnd}`,
+    `C ${x1 + cp} ${cy - hEnd}, ${cx - cp} ${cy - hMid}, ${cx} ${cy - hMid}`,
+    `C ${cx + cp} ${cy - hMid}, ${x2 - cp} ${cy - hEnd}, ${x2} ${cy - hEnd}`,
+    // Right end cap (ellipse arc)
+    `A 6 ${hEnd} 0 0 1 ${x2} ${cy + hEnd}`,
+    // Bottom edge back
+    `C ${x2 - cp} ${cy + hEnd}, ${cx + cp} ${cy + hMid}, ${cx} ${cy + hMid}`,
+    `C ${cx - cp} ${cy + hMid}, ${x1 + cp} ${cy + hEnd}, ${x1} ${cy + hEnd}`,
+    // Left end cap
+    `A 6 ${hEnd} 0 0 1 ${x1} ${cy - hEnd}`,
+    'Z'
+  ].join(' ');
+
+  path.setAttribute('d', d);
+  return path;
+}
+
+function drawBand(svg, x, colorKey, cy, hMid, bandW) {
+  const rect = document.createElementNS(svgNS(), 'rect');
+  rect.setAttribute('x', x - bandW / 2);
+  rect.setAttribute('y', cy - hMid - 4);
+  rect.setAttribute('width', bandW);
+  rect.setAttribute('height', hMid * 2 + 8);
+  rect.setAttribute('clip-path', 'url(#bodyClip)');
+  const fill = colorKey === 'gold'   ? 'url(#goldGrad)'
+             : colorKey === 'silver' ? 'url(#silverGrad)'
+             : (COLOR_HEX[colorKey] || '#000');
+  rect.setAttribute('fill', fill);
+  rect.setAttribute('opacity', '0.92');
+  svg.appendChild(rect);
+}
+
+// ══════════════════════════════════════════════
+// MULTIPLE CHOICE GENERATION
+// ══════════════════════════════════════════════
+
+function generateDistractors(correct, count = 3) {
+  const distractors = new Set();
+  const multipliers = [0.1, 0.5, 2, 5, 10, 100];
+  let attempts = 0;
+
+  while (distractors.size < count && attempts < 200) {
+    attempts++;
+    const factor = multipliers[Math.floor(Math.random() * multipliers.length)];
+    let val = Math.round(correct * factor);
+    // Keep in a sane resistor range
+    if (val <= 0) val = correct + Math.round(correct * 0.5);
+    if (val !== correct && val > 0) distractors.add(val);
+  }
+
+  // Fallback: just add nearby values if we somehow didn't get enough
+  const fallbacks = [correct * 2, correct * 10, Math.max(1, Math.round(correct / 10)), correct + 100];
+  for (const f of fallbacks) {
+    if (distractors.size >= count) break;
+    const v = Math.round(f);
+    if (v > 0 && v !== correct) distractors.add(v);
+  }
+
+  return [...distractors].slice(0, count);
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderMC(correct) {
+  const choices = shuffleArray([correct, ...generateDistractors(correct)]);
+  const panel = document.getElementById('mc-choices');
+  panel.innerHTML = '';
+  choices.forEach(val => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-btn';
+    const label = shortLabel(val);
+    btn.textContent = (TEST_MODE && val === correct) ? label + ' *' : label;
+    btn.dataset.val = val;
+    btn.addEventListener('click', () => {
+      if (answerLocked) return;
+      // Reveal correct (green) and wrong tapped (red) before overlay
+      panel.querySelectorAll('.mc-btn').forEach(b => {
+        const bVal = Number(b.dataset.val);
+        if (bVal === correct)    b.style.background = '#2a7a2a';
+        else if (b === btn)      b.style.background = '#7a2a2a';
+      });
+      evaluate(val, correct);
+    });
+    panel.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════
+// GAME LOOP
+// ══════════════════════════════════════════════
+
+function pickFreshResistor() {
+  if (TEST_MODE) {
+    const r = _testWalker.next();
+    if (r) return r;
+  }
+  let r, attempts = 0;
+  do {
+    r = generateResistor();
+    attempts++;
+  } while (recentOhms.includes(r.ohms) && attempts < 20);
+  recentOhms.push(r.ohms);
+  if (recentOhms.length > RECENT_MAX) recentOhms.shift();
+  return r;
+}
+
+// Called by E-series dropdown change — regenerates question without affecting score/streak/lightning
+function newQuestion() {
+  if (lightningMode) return; // don't interrupt lightning round
+  answerLocked = false;
+  keyBuffer = '';
+  updateKeyDisplay();
+  currentResistor = pickFreshResistor();
+  renderResistor(currentResistor);
+  if (inputMode === 'mc') renderMC(currentResistor.ohms);
+}
+
+function nextRound() {
+  answerLocked = false;
+  keyBuffer = '';
+  updateKeyDisplay();
+
+  currentResistor = pickFreshResistor();
+  renderResistor(currentResistor);
+
+  if (inputMode === 'mc') {
+    renderMC(currentResistor.ohms);
+  }
+}
+
+// ══════════════════════════════════════════════
+// INPUT MODE TOGGLE
+// ══════════════════════════════════════════════
+
+function toggleInputMode() {
+  setInputMode(inputMode === 'mc' ? 'key' : 'mc');
+}
+
+function setInputMode(mode) {
+  inputMode = mode;
+  setCookie('bp_input_mode', mode);
+  document.getElementById('mc-panel').classList.toggle('hidden', mode !== 'mc');
+  document.getElementById('key-panel').classList.toggle('hidden', mode !== 'key');
+  document.getElementById('btn-mode').textContent = 'Mode';
+
+  keyBuffer = '';
+  updateKeyDisplay();
+
+  if (mode === 'mc' && currentResistor) {
+    renderMC(currentResistor.ohms);
+  }
+}
+
+// ══════════════════════════════════════════════
+// KEYPAD LOGIC
+// ══════════════════════════════════════════════
+
+function keyPress(key) {
+  if (answerLocked) return;
+  if (key === '⌫') {
+    keyBuffer = keyBuffer.slice(0, -1);
+  } else if (key === 'k') {
+    // Only one suffix, only at end
+    if (!keyBuffer.includes('k') && !keyBuffer.includes('m') && keyBuffer.length > 0) keyBuffer += 'k';
+  } else if (key === 'm') {
+    if (!keyBuffer.includes('k') && !keyBuffer.includes('m') && keyBuffer.length > 0) keyBuffer += 'm';
+  } else if (key === '.') {
+    if (!keyBuffer.includes('.') && !keyBuffer.endsWith('k') && !keyBuffer.endsWith('m')) keyBuffer += '.';
+  } else {
+    // digit — don't allow typing after a suffix
+    if (keyBuffer.endsWith('k') || keyBuffer.endsWith('m')) return;
+    if (keyBuffer.replace('.','').length < 7) keyBuffer += key;
+  }
+  updateKeyDisplay();
+}
+
+function updateKeyDisplay() {
+  const el = document.getElementById('key-input-text');
+  // Display proper SI case: k stays k, m displays as M
+  const display = keyBuffer.replace(/m$/, 'M');
+  el.textContent = (display || '_') + (display ? ' Ω' : '');
+}
+
+function parseKeyInput(str) {
+  // Parse e.g. "2.2k" → 2200, "1.5m" → 1500000, "220" → 220
+  str = str.toLowerCase().trim();
+  if (str.endsWith('m')) {
+    return parseFloat(str.slice(0, -1)) * 1_000_000;
+  }
+  if (str.endsWith('k')) {
+    return parseFloat(str.slice(0, -1)) * 1000;
+  }
+  return parseFloat(str);
+}
+
+function keySubmit() {
+  if (answerLocked || !keyBuffer) return;
+  const entered = parseKeyInput(keyBuffer);
+  if (isNaN(entered)) return;
+  evaluate(entered, currentResistor.ohms);
+}
+
+// ══════════════════════════════════════════════
+// EVALUATE & PAYOUT
+// ══════════════════════════════════════════════
+
+function evaluate(entered, correct) {
+  answerLocked = true;
+  const isCorrect = Math.abs(entered - correct) < 0.5; // float safety
+
+  if (isCorrect) {
+    streak++;
+    addScore(100);
+    document.getElementById('streak-count').textContent = streak;
+
+    if (streak > 0 && streak % streakThreshold() === 0) {
+      // Show green payout first, then streak celebration → lightning
+      flashOverlay('overlay-correct', 1200, () => showStreakOverlay(streak));
+    } else {
+      showOverlay('correct', correct);
+    }
+  } else {
+    streak = 0;
+    score = 0;
+    updateScoreDisplay();
+    document.getElementById('streak-count').textContent = streak;
+    showOverlay('wrong', correct);
+  }
+}
+
+// ══════════════════════════════════════════════
+// OVERLAYS
+// ══════════════════════════════════════════════
+
+function showOverlay(type, correctOhms) {
+  const valueStr = formatOhms(correctOhms);
+  const duration = 2000;
+
+  if (type === 'correct') {
+    document.getElementById('overlay-correct-value').textContent = valueStr;
+    flashOverlay('overlay-correct', duration);
+  } else {
+    document.getElementById('overlay-wrong-value').textContent = valueStr;
+    flashOverlay('overlay-wrong', duration);
+  }
+}
+
+function flashOverlay(id, duration, callback) {
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  setTimeout(() => {
+    el.classList.add('hidden');
+    if (callback) callback();
+    else nextRound();
+  }, duration);
+}
+
+// ══════════════════════════════════════════════
+// LIGHTNING ROUND
+// ══════════════════════════════════════════════
+
+let lightningMode = false;
+let lightningIsTrue = false;
+let lightningCount = 0;        // correct answers this lightning round
+let lightningQuestionsAsked = 0; // total questions shown this round
+const LIGHTNING_MAX = 3;         // questions per lightning round
+
+function startLightningIntro() {
+  const intro = document.getElementById('overlay-lightning-intro');
+  intro.classList.remove('hidden');
+  setTimeout(() => {
+    intro.classList.add('hidden');
+    enterLightningMode();
+  }, 1800);
+}
+
+function enterLightningMode() {
+  lightningMode = true;
+  lightningCount = 0;
+  lightningQuestionsAsked = 0;
+  document.getElementById('mc-panel').classList.add('hidden');
+  document.getElementById('key-panel').classList.add('hidden');
+  document.getElementById('lightning-panel').classList.remove('hidden');
+  nextLightningQuestion();
+}
+
+function exitLightningMode() {
+  lightningMode = false;
+  document.getElementById('lightning-panel').classList.add('hidden');
+
+  if (lightningCount > 0) {
+    document.getElementById('bonus-text').textContent = `${lightningCount} BONUS`;
+    const banner = document.getElementById('overlay-lightning-bonus');
+    banner.classList.remove('hidden');
+
+    // Twinkling stars behind the banner
+    const canvas = document.getElementById('bonus-star-canvas');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+    const stars = Array.from({ length: 60 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: 4 + Math.random() * 10,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.08,
+      color: ['#ffd700','#ff8800','#ffffff','#44ffaa','#ff44ee','#44aaff'][Math.floor(Math.random()*6)],
+      alpha: Math.random(),
+      alphaSpeed: 0.02 + Math.random() * 0.04,
+      alphaDir: Math.random() < 0.5 ? 1 : -1,
+    }));
+    let frame;
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.rot += s.rotSpeed;
+        s.alpha += s.alphaSpeed * s.alphaDir;
+        if (s.alpha >= 1) { s.alpha = 1; s.alphaDir = -1; }
+        if (s.alpha <= 0) { s.alpha = 0; s.alphaDir = 1; }
+        ctx.globalAlpha = s.alpha;
+        drawStar(ctx, s.x, s.y, s.size, s.color, s.rot);
+      });
+      ctx.globalAlpha = 1;
+      frame = requestAnimationFrame(animate);
+    };
+    animate();
+
+    setTimeout(() => {
+      cancelAnimationFrame(frame);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      banner.classList.add('hidden');
+      setInputMode(inputMode);
+      nextRound();
+    }, 1800);
+  } else {
+    setInputMode(inputMode);
+    nextRound();
+  }
+}
+
+function nextLightningQuestion() {
+  // Exit if we've hit the question limit
+  if (lightningQuestionsAsked >= LIGHTNING_MAX) {
+    exitLightningMode();
+    return;
+  }
+  lightningQuestionsAsked++;
+  answerLocked = false;
+  // Generate a fresh resistor for the top display
+  currentResistor = pickFreshResistor();
+  renderResistor(currentResistor);
+
+  // 50/50: show correct value or a plausible wrong one
+  lightningIsTrue = Math.random() < 0.5;
+  const displayOhms = lightningIsTrue
+    ? currentResistor.ohms
+    : generateDistractors(currentResistor.ohms, 1)[0];
+
+  const trueBtn  = document.querySelector('.lightning-true');
+  const falseBtn  = document.querySelector('.lightning-false');
+  if (TEST_MODE) {
+    trueBtn.textContent  = lightningIsTrue  ? 'TRUE *' : 'TRUE';
+    falseBtn.textContent = !lightningIsTrue ? 'FALSE *' : 'FALSE';
+  } else {
+    trueBtn.textContent  = 'TRUE';
+    falseBtn.textContent = 'FALSE';
+  }
+  const lvEl = document.getElementById('lightning-value');
+  if (lvEl) {
+    lvEl.textContent = formatOhms(displayOhms);
+    lvEl.style.cssText = '';
+  }
+}
+
+function lightningAnswer(userSaidTrue) {
+  if (answerLocked) return;
+  answerLocked = true;
+
+  const correct = userSaidTrue === lightningIsTrue;
+
+  if (correct) {
+    lightningCount++;
+    addScore(10);
+    const isLastQuestion = lightningQuestionsAsked >= LIGHTNING_MAX;
+    showMiniBurst(() => isLastQuestion ? exitLightningMode() : nextLightningQuestion());
+  } else {
+    // Wrong — exit lightning, streak unchanged
+    exitLightningMode();
+  }
+}
+
+function showMiniBurst(callback) {
+  const overlay = document.getElementById('overlay-mini-burst');
+  const canvas  = document.getElementById('mini-star-canvas');
+  overlay.classList.remove('hidden');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+
+  const stars = Array.from({ length: 30 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 80,
+    size: 6 + Math.random() * 10,
+    speed: 6 + Math.random() * 8,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.2,
+    color: ['#ffd700','#ff8800','#ffffff','#44ffaa'][Math.floor(Math.random()*4)],
+  }));
+
+  let frame;
+  const animate = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.y += s.speed;
+      s.rot += s.rotSpeed;
+      drawStar(ctx, s.x, s.y, s.size, s.color, s.rot);
+    });
+    frame = requestAnimationFrame(animate);
+  };
+  animate();
+
+  setTimeout(() => {
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    overlay.classList.add('hidden');
+    callback();
+  }, 700);
+}
+
+function showStreakOverlay(count) {
+  const cycleNum = Math.floor(count / streakThreshold()); // 1st time=1, 2nd=2, etc.
+  document.getElementById('streak-number').textContent = count;
+  document.getElementById('streak-label').textContent = '';
+  const overlay = document.getElementById('overlay-streak');
+  overlay.classList.remove('hidden');
+
+  const canvas = document.getElementById('star-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+
+  // Run cycleNum star avalanche cycles, each 2.5 seconds
+  const cycleDuration = 3000;
+  const totalDuration = cycleDuration * cycleNum;
+  let frame;
+
+  const makeStars = () => Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 200,
+    size: 10 + Math.random() * 18,
+    speed: 3 + Math.random() * 5,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.15,
+    color: ['#ffd700','#ff8800','#ff4444','#44ffaa','#44aaff'][Math.floor(Math.random()*5)],
+  }));
+
+  let stars = makeStars();
+  let cycleStart = performance.now();
+  let currentCycle = 0;
+
+  const animate = (now) => {
+    // Reset stars at start of each new cycle
+    if (now - cycleStart >= cycleDuration) {
+      currentCycle++;
+      if (currentCycle < cycleNum) {
+        stars = makeStars();
+        cycleStart = now;
+      }
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.y += s.speed;
+      s.rot += s.rotSpeed;
+      drawStar(ctx, s.x, s.y, s.size, s.color, s.rot);
+    });
+    frame = requestAnimationFrame(animate);
+  };
+  frame = requestAnimationFrame(animate);
+
+  setTimeout(() => {
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    overlay.classList.add('hidden');
+    startLightningIntro();
+  }, totalDuration);
+}
+
+function drawStar(ctx, x, y, r, color, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+    const innerAngle = angle + (2 * Math.PI) / 10;
+    if (i === 0) ctx.moveTo(r * Math.cos(angle), r * Math.sin(angle));
+    else ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+    ctx.lineTo((r * 0.4) * Math.cos(innerAngle), (r * 0.4) * Math.sin(innerAngle));
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// ══════════════════════════════════════════════
+// E-SERIES INFO PANEL
+// ══════════════════════════════════════════════
+
+const E_INFO = {
+  'Any':  { desc: 'Random resistors drawn from across all E-series standards — great for a mixed challenge.', visual: 'Band count and tolerance band will vary — anything goes.' },
+  'E6':   { desc: 'The E6 series has 6 values per decade with ±20% tolerance — used for basic, low-precision circuits.', visual: 'Look for a 3-band resistor with no tolerance band, or a silver band (±10%) standing apart on the right.' },
+  'E12':  { desc: 'The E12 series has 12 values per decade with ±10% tolerance — the most common standard for general-purpose resistors.', visual: 'Usually a 3-band resistor with a silver tolerance band set apart on the right.' },
+  'E24':  { desc: 'The E24 series has 24 values per decade with ±5% tolerance — widely used in everyday electronics.', visual: 'Usually a 3-band resistor with a gold tolerance band — the most common type you will encounter.' },
+  'E48':  { desc: 'The E48 series has 48 values per decade with ±2% tolerance — used where tighter precision is needed.', visual: 'Typically a 4-band resistor with a gold tolerance band and three closely-spaced value bands.' },
+  'E96':  { desc: 'The E96 series has 96 values per decade with ±1% tolerance — standard for precision analog circuits.', visual: 'Always a 4-band resistor with a brown tolerance band; the four bands are packed closer together.' },
+  'E192': { desc: 'The E192 series has 192 values per decade with ±0.5% tolerance — the finest standard for high-precision applications.', visual: 'Always a 4-band resistor; values are extremely close — careful band reading is essential.' },
+};
+
+function showESeriesInfo() {
+  const key = getESeriesKey();
+  const info = E_INFO[key] || {};
+  const series = E_SERIES[key];
+  const bandCount = E_BAND_COUNT[key] || 3;
+
+  document.getElementById('einfo-title').textContent = key === 'Any' ? 'Any Series (Random)' : `${key} Series`;
+  document.getElementById('einfo-desc').textContent = info.desc || '';
+  document.getElementById('einfo-visual').textContent = info.visual ? '👁 ' + info.visual : '';
+
+  const tbody = document.getElementById('einfo-tbody');
+  tbody.innerHTML = '';
+
+  if (series) {
+    // Show first decade values with their band colors
+    series.forEach(base => {
+      const ohms = Math.round(base * 100); // 100Ω decade as example
+      const bands = ohmsToBands(ohms, bandCount);
+      if (!bands) return;
+      const tr = document.createElement('tr');
+
+      // Value cell
+      const tdVal = document.createElement('td');
+      tdVal.textContent = shortLabel(ohms);
+      tr.appendChild(tdVal);
+
+      // Bands cell
+      const tdBands = document.createElement('td');
+      bands.forEach(colorKey => {
+        const swatch = document.createElement('span');
+        swatch.className = 'einfo-swatch';
+        const hex = colorKey === 'gold' ? '#ffd700' : colorKey === 'silver' ? '#aaa' : (COLOR_HEX[colorKey] || '#000');
+        swatch.style.background = hex;
+        swatch.title = colorKey;
+        tdBands.appendChild(swatch);
+      });
+      // Also show color names
+      const names = document.createElement('span');
+      names.style.cssText = 'font-size:0.75em;color:#666;margin-left:4px;';
+      names.textContent = bands.join(', ');
+      tdBands.appendChild(names);
+      tr.appendChild(tdBands);
+
+      tbody.appendChild(tr);
+    });
+  } else {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 2;
+    td.textContent = 'Values drawn randomly from all series.';
+    td.style.color = '#888';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById('overlay-einfo').classList.remove('hidden');
+}
+
+function hideESeriesInfo() {
+  document.getElementById('overlay-einfo').classList.add('hidden');
+}
+  </script>
+</body>
+</html>
