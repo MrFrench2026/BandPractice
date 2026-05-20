@@ -33,13 +33,6 @@ open index.html
 
 Or host it anywhere static — GitHub Pages, Netlify, a USB drive.
 
-## Debug / Test mode
-
-Append `?debug=1` to the URL to enable test mode:
-- Correct answer is marked with `*` on MC buttons
-- Streak celebration triggers every 3 (instead of 10)
-- Resistor values cycle through the full E-series table in order
-
 ## License
 
 MIT — see [LICENSE](LICENSE)
