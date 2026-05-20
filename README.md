@@ -1,6 +1,8 @@
 # Band Practice 🎸
 
-**🌐 Live:** [https://github.com/MrFrench2026/BandPractice](https://github.com/MrFrench2026/BandPractice)
+**🎮 Play it:** [https://mrfrench2026.github.io/BandPractice/](https://mrfrench2026.github.io/BandPractice/)
+
+**🌐 Repo:** [https://github.com/MrFrench2026/BandPractice](https://github.com/MrFrench2026/BandPractice)
 
 A resistor color code quiz app for electronics students and hobbyists.
 
